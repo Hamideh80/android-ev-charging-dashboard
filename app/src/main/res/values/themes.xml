@@ -1,9 +1,39 @@
-<resources xmlns:tools="http://schemas.android.com/tools">
-    <!-- Base application theme. -->
-    <style name="Base.Theme.EVChargingDashboard" parent="Theme.Material3.DayNight.NoActionBar">
-        <!-- Customize your light theme here. -->
-        <!-- <item name="colorPrimary">@color/my_light_primary</item> -->
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <style name="Base.Theme.EVChargingDashboard"
+        parent="Theme.Material3.Dark.NoActionBar">
+
+        <!-- Primary colors -->
+        <item name="colorPrimary">@color/ev_primary</item>
+        <item name="colorOnPrimary">@color/ev_background</item>
+
+        <!-- Background -->
+        <item name="android:colorBackground">@color/ev_background</item>
+        <item name="android:windowBackground">@color/ev_background</item>
+        <item name="colorOnBackground">@color/ev_text_primary</item>
+
+        <!-- Surface colors -->
+        <item name="colorSurface">@color/ev_surface</item>
+        <item name="colorOnSurface">@color/ev_text_primary</item>
+        <item name="colorOnSurfaceVariant">@color/ev_text_secondary</item>
+
+        <!-- Error and divider -->
+        <item name="colorError">@color/ev_error</item>
+        <item name="colorOutline">@color/ev_divider</item>
+
+        <!-- Default typography -->
+        <item name="android:fontFamily">sans-serif</item>
+        <item name="android:textColorPrimary">@color/ev_text_primary</item>
+        <item name="android:textColorSecondary">@color/ev_text_secondary</item>
+
+        <!-- System bar appearance -->
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar">false</item>
+
     </style>
 
-    <style name="Theme.EVChargingDashboard" parent="Base.Theme.EVChargingDashboard" />
+    <style name="Theme.EVChargingDashboard"
+        parent="Base.Theme.EVChargingDashboard" />
+
 </resources>

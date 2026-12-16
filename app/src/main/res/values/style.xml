@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- Base typography -->
+    <style name="TextAppearance.EV"
+        parent="TextAppearance.Material3.BodyLarge">
+        <item name="android:fontFamily">sans-serif</item>
+        <item name="android:textColor">@color/ev_text_primary</item>
+        <item name="android:includeFontPadding">false</item>
+    </style>
+
+    <!-- Medium font weight -->
+    <style name="TextAppearance.EV.Medium">
+        <item name="android:fontFamily">sans-serif-medium</item>
+    </style>
+
+    <!-- Battery percentage: 62% -->
+    <style name="TextAppearance.EV.Battery"
+        parent="TextAppearance.EV.Medium">
+        <item name="android:textSize">@dimen/text_battery</item>
+    </style>
+
+    <!-- Metric values: 18 min, 58 kW -->
+    <style name="TextAppearance.EV.Metric"
+        parent="TextAppearance.EV.Medium">
+        <item name="android:textSize">@dimen/text_metric</item>
+    </style>
+
+    <!-- Charging activity -->
+    <style name="TextAppearance.EV.Status"
+        parent="TextAppearance.EV.Medium">
+        <item name="android:textSize">@dimen/text_status</item>
+        <item name="android:textColor">@color/ev_primary</item>
+    </style>
+
+    <!-- Charge target: 80% -->
+    <style name="TextAppearance.EV.Target"
+        parent="TextAppearance.EV.Medium">
+        <item name="android:textSize">@dimen/text_target</item>
+    </style>
+
+    <!-- Screen heading -->
+    <style name="TextAppearance.EV.Heading"
+        parent="TextAppearance.EV.Medium">
+        <item name="android:textSize">@dimen/text_heading</item>
+    </style>
+
+    <!-- Cable connection value -->
+    <style name="TextAppearance.EV.Connection"
+        parent="TextAppearance.EV.Medium">
+        <item name="android:textSize">@dimen/text_connection</item>
+    </style>
+
+    <!-- Action button -->
+    <style name="TextAppearance.EV.Action"
+        parent="TextAppearance.EV.Medium">
+        <item name="android:textSize">@dimen/text_action</item>
+        <item name="android:textColor">@color/ev_background</item>
+    </style>
+
+    <!-- Parked status -->
+    <style name="TextAppearance.EV.Parked">
+        <item name="android:textSize">@dimen/text_parked</item>
+    </style>
+
+    <!-- Body text -->
+    <style name="TextAppearance.EV.Body">
+        <item name="android:textSize">@dimen/text_body</item>
+        <item name="android:textColor">@color/ev_text_secondary</item>
+    </style>
+
+    <!-- Card labels -->
+    <style name="TextAppearance.EV.Label">
+        <item name="android:textSize">@dimen/text_label</item>
+        <item name="android:textColor">@color/ev_text_secondary</item>
+    </style>
+
+    <!-- Supporting text -->
+    <style name="TextAppearance.EV.Supporting">
+        <item name="android:textSize">@dimen/text_supporting</item>
+        <item name="android:textColor">@color/ev_text_secondary</item>
+    </style>
+
+</resources>

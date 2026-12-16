@@ -1,3 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
+
     <string name="app_name">EV Charging Dashboard</string>
+
+    <!-- Header -->
+    <string name="charging_title">CHARGING</string>
+    <string name="parking_symbol">P</string>
+    <string name="parked">Parked</string>
+
+    <!-- Battery information -->
+    <string name="battery_level">Battery level</string>
+    <string name="current_charge">Current charge</string>
+    <string name="charge_target">Charge target</string>
+
+    <!-- Charging metrics -->
+    <string name="charging_activity">Charging activity</string>
+    <string name="time_to_target">Time to target</string>
+    <string name="live_power">Live power</string>
+    <string name="dc_fast_charging">DC fast charging</string>
+    <string name="ac_charging">AC charging</string>
+
+    <!-- Cable connection -->
+    <string name="cable_connection">Cable connection</string>
+    <string name="connected">Connected</string>
+    <string name="not_connected">Not connected</string>
+
+    <!-- Charging activity states -->
+    <string name="charging_now">Charging now</string>
+    <string name="charging_complete">Charging complete</string>
+    <string name="charging_scheduled">Plugged in · Starts at %1$s</string>
+    <string name="not_charging">Not charging</string>
+    <string name="charging_interrupted">Charging interrupted</string>
+
+    <!-- Supporting messages -->
+    <string name="target_reached">Target reached</string>
+    <string name="unavailable">Unavailable</string>
+    <string name="not_applicable">—</string>
+    <string name="check_connection">Check charging connection</string>
+
+    <!-- Actions -->
+    <string name="stop_charging">Stop charging</string>
+    <string name="charge_now">Charge now</string>
+    <string name="retry">Retry</string>
+    <string name="done">Done</string>
+
+    <!-- Dynamic value formats -->
+    <string name="percentage_format">%1$d%%</string>
+    <string name="time_remaining_format">%1$d min</string>
+    <string name="power_format">%1$.0f kW</string>
+    <string name="target_description_format">To %1$d%%</string>
+
+    <!-- Accessibility -->
+    <string name="a11y_battery_level">Battery level: %1$d percent</string>
+    <string name="a11y_charge_target">Charge target: %1$d percent</string>
+    <string name="a11y_battery_status">Current charge: %1$d percent. Target: %2$d percent.</string>
+    <string name="a11y_vehicle_parked">Vehicle is parked</string>
+    <string name="a11y_cable_connected">Charging cable connected</string>
+    <string name="a11y_cable_disconnected">Charging cable disconnected</string>
+
 </resources>

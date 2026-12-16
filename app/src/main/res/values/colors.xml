@@ -1,5 +1,24 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- Default colors -->
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
+
+    <!-- Brand colors -->
+    <color name="ev_background">#10171D</color>
+    <color name="ev_surface">#1D272E</color>
+    <color name="ev_primary">#65DDB5</color>
+
+    <!-- Typography colors -->
+    <color name="ev_text_primary">#FFFFFF</color>
+    <color name="ev_text_secondary">#A8B9C0</color>
+
+    <!-- Status colors -->
+    <color name="ev_error">#FB7979</color>
+    <color name="ev_inactive">#94A3B8</color>
+    <color name="ev_status_surface">#203B34</color>
+
+    <!-- Progress indicator colors -->
+    <color name="ev_track">#293A42</color>
+    <color name="ev_divider">#34434B</color>
 </resources>

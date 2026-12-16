@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- Spacing system -->
+    <dimen name="space_xs">4dp</dimen>
+    <dimen name="space_sm">8dp</dimen>
+    <dimen name="space_md">12dp</dimen>
+    <dimen name="space_lg">16dp</dimen>
+    <dimen name="space_xl">24dp</dimen>
+    <dimen name="space_2xl">32dp</dimen>
+    <dimen name="space_3xl">48dp</dimen>
+
+    <!-- Screen layout -->
+    <dimen name="screen_padding_horizontal">48dp</dimen>
+    <dimen name="screen_padding_top">32dp</dimen>
+    <dimen name="screen_padding_bottom">48dp</dimen>
+    <dimen name="panel_gap">32dp</dimen>
+    <dimen name="header_height">72dp</dimen>
+
+    <!-- Card dimensions -->
+    <dimen name="card_padding">24dp</dimen>
+    <dimen name="card_radius">16dp</dimen>
+    <dimen name="activity_card_height">124dp</dimen>
+    <dimen name="metric_card_height">160dp</dimen>
+    <dimen name="connection_card_height">120dp</dimen>
+
+    <!-- Battery indicator -->
+    <dimen name="battery_ring_size">320dp</dimen>
+    <dimen name="battery_ring_stroke">16dp</dimen>
+    <dimen name="battery_panel_padding_horizontal">40dp</dimen>
+    <dimen name="battery_panel_padding_vertical">24dp</dimen>
+    <dimen name="battery_target_marker_width">4dp</dimen>
+    <dimen name="battery_target_marker_height">20dp</dimen>
+
+    <!-- Target progress bar -->
+    <dimen name="target_track_height">10dp</dimen>
+    <dimen name="target_track_radius">5dp</dimen>
+    <dimen name="target_marker_width">3dp</dimen>
+    <dimen name="target_marker_height">28dp</dimen>
+
+    <!-- Action button -->
+    <dimen name="action_button_height">68dp</dimen>
+    <dimen name="action_button_radius">12dp</dimen>
+
+    <!-- Icon sizes -->
+    <dimen name="icon_sm">24dp</dimen>
+    <dimen name="icon_md">32dp</dimen>
+    <dimen name="icon_lg">40dp</dimen>
+
+    <!-- Typography -->
+    <dimen name="text_battery">78sp</dimen>
+    <dimen name="text_metric">36sp</dimen>
+    <dimen name="text_status">32sp</dimen>
+    <dimen name="text_target">32sp</dimen>
+    <dimen name="text_heading">28sp</dimen>
+    <dimen name="text_connection">26sp</dimen>
+    <dimen name="text_action">24sp</dimen>
+    <dimen name="text_parked">22sp</dimen>
+    <dimen name="text_body">20sp</dimen>
+    <dimen name="text_label">18sp</dimen>
+    <dimen name="text_supporting">16sp</dimen>
+
+</resources>

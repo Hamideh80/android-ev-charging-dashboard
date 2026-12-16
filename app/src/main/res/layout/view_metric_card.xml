@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:background="@drawable/bg_card"
+    android:orientation="vertical"
+    android:paddingHorizontal="@dimen/card_padding"
+    android:paddingVertical="@dimen/space_lg">
+
+    <ImageView
+        android:id="@+id/metricIcon"
+        android:layout_width="@dimen/icon_sm"
+        android:layout_height="@dimen/icon_sm"
+        android:importantForAccessibility="no"
+        app:tint="@color/ev_text_secondary"
+        tools:src="@drawable/ic_clock" />
+
+    <TextView
+        android:id="@+id/metricLabel"
+        style="@style/TextAppearance.EV.Label"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/space_sm"
+        tools:text="Time to target" />
+
+    <TextView
+        android:id="@+id/metricValue"
+        style="@style/TextAppearance.EV.Metric"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/space_xs"
+        tools:text="18 min" />
+
+    <TextView
+        android:id="@+id/metricDescription"
+        style="@style/TextAppearance.EV.Supporting"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/space_xs"
+        android:minLines="1"
+        tools:text="To 80%" />
+
+</LinearLayout>

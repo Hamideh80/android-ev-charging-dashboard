@@ -8,8 +8,14 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
+import androidx.lifecycle.ViewModelProvider;
 
 import com.google.android.material.button.MaterialButton;
+
+import com.portfolio.evcharging.model.ChargingState;
+import com.portfolio.evcharging.model.ChargingStatus;
+import com.portfolio.evcharging.viewmodel.ChargingViewModel;
+
 import com.portfolio.evcharging.ui.components.BatteryIndicatorView;
 import com.portfolio.evcharging.ui.components.ChargeTargetProgressView;
 import com.portfolio.evcharging.ui.components.MetricCardView;
@@ -17,6 +23,8 @@ import com.portfolio.evcharging.ui.components.ChargingActivityView;
 import com.portfolio.evcharging.ui.components.CableConnectionView;
 
 public class MainActivity extends AppCompatActivity {
+
+    private ChargingViewModel viewModel;
 
     private BatteryIndicatorView batteryIndicator;
     private ChargeTargetProgressView chargeTargetProgress;
@@ -40,7 +48,9 @@ public class MainActivity extends AppCompatActivity {
 
         setupWindowInsets();
         initializeViews();
-        renderActiveState();
+        initializeViewModel();
+        setupListeners();
+        observeState();
     }
 
     private void setupWindowInsets() {
@@ -92,65 +102,221 @@ public class MainActivity extends AppCompatActivity {
                 findViewById(R.id.actionButton);
     }
 
-    private void renderActiveState() {
+    private void initializeViewModel() {
 
-        int batteryLevel = 62;
-        int chargeTarget = 80;
-        int remainingMinutes = 18;
-        double chargingPower = 58.0;
-        boolean cableConnected = true;
+        viewModel = new ViewModelProvider(this)
+                .get(ChargingViewModel.class);
+    }
 
-        // Battery indicators
+    private void setupListeners() {
+
+        actionButton.setOnClickListener(
+                v -> viewModel.onActionButtonClicked()
+        );
+    }
+
+    private void observeState() {
+
+        viewModel.getChargingState()
+                .observe(this, this::render);
+    }
+
+    private void render(ChargingState state) {
+
+        if (state == null) {
+            return;
+        }
+
+        renderBattery(state);
+        renderChargingActivity(state);
+        renderTimeToTarget(state);
+        renderLivePower(state);
+        renderCableConnection(state);
+        renderActionButton(state);
+    }
+
+    private void renderBattery(ChargingState state) {
+
+        int batteryLevel = state.getBatteryLevel();
+        int target = state.getChargeTarget();
+
         batteryIndicator.setBatteryLevel(batteryLevel);
-        batteryIndicator.setChargeTarget(chargeTarget);
+        batteryIndicator.setChargeTarget(target);
 
         chargeTargetProgress.setBatteryLevel(batteryLevel);
-        chargeTargetProgress.setChargeTarget(chargeTarget);
+        chargeTargetProgress.setChargeTarget(target);
 
         chargeTargetValue.setText(
-                getString(
-                        R.string.percentage_format,
-                        chargeTarget
-                )
+                getString(R.string.percentage_format, target)
         );
+    }
 
-        // Charging activity
-        chargingActivityCard.bind(
-                R.drawable.ic_bolt,
-                getString(R.string.charging_now),
-                R.color.ev_primary
-        );
+    private void renderChargingActivity(ChargingState state) {
 
-        // Remaining time
+        switch (state.getStatus()) {
+
+            case ACTIVE:
+                chargingActivityCard.bind(
+                        R.drawable.ic_bolt,
+                        getString(R.string.charging_now),
+                        R.color.ev_primary
+                );
+                break;
+
+            case COMPLETED:
+                chargingActivityCard.bind(
+                        R.drawable.ic_check_circle,
+                        getString(R.string.charging_complete),
+                        R.color.ev_primary
+                );
+                break;
+
+            case SCHEDULED:
+
+                String scheduledTime =
+                        state.getScheduledStartTime();
+
+                chargingActivityCard.bind(
+                        R.drawable.ic_clock,
+                        getString(
+                                R.string.charging_scheduled,
+                                scheduledTime != null
+                                        ? scheduledTime
+                                        : getString(R.string.unavailable)
+                        ),
+                        R.color.ev_text_secondary
+                );
+                break;
+
+            case NOT_CHARGING:
+                chargingActivityCard.bind(
+                        state.isCableConnected()
+                                ? R.drawable.ic_pause_circle
+                                : R.drawable.ic_unplug,
+                        getString(R.string.not_charging),
+                        R.color.ev_inactive
+                );
+                break;
+
+            case ERROR:
+                chargingActivityCard.bind(
+                        R.drawable.ic_warning,
+                        getString(R.string.charging_interrupted),
+                        R.color.ev_error
+                );
+                break;
+        }
+    }
+
+    private void renderTimeToTarget(ChargingState state) {
+
+        String value;
+        String description = null;
+
+        Integer remainingMinutes =
+                state.getRemainingMinutes();
+
+        if (state.getStatus() == ChargingStatus.COMPLETED) {
+
+            value = getString(R.string.target_reached);
+
+        } else if (remainingMinutes != null) {
+
+            value = getString(
+                    R.string.time_remaining_format,
+                    remainingMinutes
+            );
+
+            description = getString(
+                    R.string.target_description_format,
+                    state.getChargeTarget()
+            );
+
+        } else if (state.getStatus() == ChargingStatus.ERROR
+                || state.getStatus() == ChargingStatus.ACTIVE) {
+
+            value = getString(R.string.unavailable);
+
+        } else {
+
+            value = getString(R.string.not_applicable);
+        }
+
         timeCard.bind(
                 R.drawable.ic_clock,
                 getString(R.string.time_to_target),
-                getString(
-                        R.string.time_remaining_format,
-                        remainingMinutes
-                ),
-                getString(
-                        R.string.target_description_format,
-                        chargeTarget
-                )
+                value,
+                description
+        );
+    }
+
+    private void renderLivePower(ChargingState state) {
+
+        Double chargingPower = state.getChargingPower();
+
+        String value = chargingPower == null
+                ? getString(R.string.unavailable)
+                : getString(
+                R.string.power_format,
+                chargingPower
         );
 
-        // Live charging power
+        String description =
+                state.getStatus() == ChargingStatus.ACTIVE
+                        && chargingPower != null
+                        ? getString(R.string.dc_fast_charging)
+                        : null;
+
         powerCard.bind(
                 R.drawable.ic_bolt,
                 getString(R.string.live_power),
-                getString(
-                        R.string.power_format,
-                        chargingPower
-                ),
-                getString(R.string.dc_fast_charging)
+                value,
+                description
         );
+    }
 
-        // Physical cable connection
-        cableConnectionCard.bind(cableConnected);
+    private void renderCableConnection(ChargingState state) {
 
-        // Action button
-        actionButton.setText(R.string.stop_charging);
-        actionButton.setEnabled(true);
+        cableConnectionCard.bind(
+                state.isCableConnected()
+        );
+    }
+
+    private void renderActionButton(ChargingState state) {
+
+        boolean enabled =
+                state.isParked()
+                        && state.isCableConnected();
+
+        switch (state.getStatus()) {
+
+            case ACTIVE:
+                actionButton.setText(R.string.stop_charging);
+                break;
+
+            case COMPLETED:
+                actionButton.setText(R.string.done);
+
+                // No navigation destination in this prototype.
+                enabled = false;
+                break;
+
+            case SCHEDULED:
+            case NOT_CHARGING:
+                actionButton.setText(R.string.charge_now);
+                enabled = enabled
+                        && state.getBatteryLevel()
+                        < state.getChargeTarget();
+                break;
+
+            case ERROR:
+                actionButton.setText(R.string.retry);
+                enabled = enabled
+                        && state.getBatteryLevel()
+                        < state.getChargeTarget();
+                break;
+        }
+
+        actionButton.setEnabled(enabled);
     }
 }

@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="horizontal"
+    android:gravity="center_vertical"
+    android:baselineAligned="false"
+    tools:background="@color/ev_background"
+    xmlns:tools="http://schemas.android.com/tools"
+    tools:layout_width="1280dp"
+    tools:layout_height="48dp">
+
+    <TextView
+        style="@style/TextAppearance.EV.Heading"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:text="@string/charging_title"
+        android:letterSpacing="0.06" />
+
+    <!-- Vehicle parking status -->
+    <LinearLayout
+        android:id="@+id/parkingIndicator"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:background="@drawable/bg_card"
+        android:paddingHorizontal="@dimen/space_lg"
+        android:paddingVertical="@dimen/space_sm"
+        android:contentDescription="@string/a11y_vehicle_parked"
+        android:importantForAccessibility="yes"
+        android:screenReaderFocusable="true">
+
+        <TextView
+            android:layout_width="@dimen/parking_symbol_size"
+            android:layout_height="@dimen/parking_symbol_size"
+            android:background="@drawable/bg_parking_symbol"
+            android:gravity="center"
+            android:text="@string/parking_symbol"
+            android:textSize="@dimen/text_body"
+            android:textColor="@color/ev_text_primary"
+            android:fontFamily="sans-serif-medium"
+            android:includeFontPadding="false"
+            android:importantForAccessibility="no" />
+
+        <TextView
+            style="@style/TextAppearance.EV.Parked"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/space_md"
+            android:text="@string/parked"
+            android:importantForAccessibility="no" />
+
+    </LinearLayout>
+
+</LinearLayout>

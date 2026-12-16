@@ -59,5 +59,20 @@
     <dimen name="text_body">20sp</dimen>
     <dimen name="text_label">18sp</dimen>
     <dimen name="text_supporting">16sp</dimen>
+    <!-- Responsive dashboard layout -->
+    <dimen name="dashboard_padding_horizontal">32dp</dimen>
+    <dimen name="dashboard_padding_vertical">16dp</dimen>
+    <dimen name="dashboard_panel_gap">24dp</dimen>
+    <dimen name="dashboard_header_height">48dp</dimen>
+    <dimen name="dashboard_card_gap">12dp</dimen>
+    <dimen name="dashboard_panel_padding">24dp</dimen>
 
+    <!-- Compact card spacing -->
+    <dimen name="compact_card_padding_vertical">12dp</dimen>
+    <dimen name="compact_action_height">56dp</dimen>
+
+    <!-- Parking indicator -->
+    <dimen name="parking_symbol_size">32dp</dimen>
+    <dimen name="parking_symbol_radius">6dp</dimen>
+    <dimen name="parking_symbol_stroke">1dp</dimen>
 </resources>

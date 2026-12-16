@@ -81,4 +81,46 @@
         <item name="android:textColor">@color/ev_text_secondary</item>
     </style>
 
+    <!-- Dashboard action button -->
+    <style name="Widget.EV.ActionButton"
+        parent="Widget.Material3.Button">
+
+        <item name="android:textAppearance">
+            @style/TextAppearance.EV.Action
+        </item>
+
+        <item name="android:textColor">
+            @color/action_button_text
+        </item>
+
+        <item name="backgroundTint">
+            @color/action_button_background
+        </item>
+
+        <item name="cornerRadius">
+            @dimen/action_button_radius
+        </item>
+
+        <item name="android:minHeight">
+            @dimen/action_button_height
+        </item>
+
+        <item name="android:paddingHorizontal">
+            @dimen/space_xl
+        </item>
+
+        <item name="android:paddingVertical">
+            @dimen/space_lg
+        </item>
+
+        <item name="android:textAllCaps">false</item>
+        <item name="android:letterSpacing">0</item>
+
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="android:insetLeft">0dp</item>
+        <item name="android:insetRight">0dp</item>
+
+    </style>
+
 </resources>

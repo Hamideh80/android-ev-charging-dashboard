@@ -26,6 +26,7 @@ public class ChargeTargetProgressView extends View {
     private final RectF progressBounds = new RectF();
 
     private int batteryLevel = 62;
+    private float displayedBatteryLevel = 62f;
     private int chargeTarget = 80;
 
     private float trackHeight;
@@ -131,12 +132,13 @@ public class ChargeTargetProgressView extends View {
 
     private void drawProgress(Canvas canvas) {
 
-        if (batteryLevel == 0) {
+        if (displayedBatteryLevel <= 0f) {
             return;
         }
 
         float progressWidth =
-                trackBounds.width() * batteryLevel / 100f;
+                trackBounds.width()
+                        * displayedBatteryLevel / 100f;
 
         progressBounds.set(
                 trackBounds.left,
@@ -152,7 +154,6 @@ public class ChargeTargetProgressView extends View {
                 progressPaint
         );
     }
-
     private void drawTargetMarker(Canvas canvas) {
 
         float targetX = trackBounds.left
@@ -170,13 +171,33 @@ public class ChargeTargetProgressView extends View {
     }
 
     public void setBatteryLevel(int level) {
-
-        batteryLevel = Math.max(0, Math.min(100, level));
-
-        updateAccessibility();
-        invalidate();
+        setBatteryLevel(level, true);
     }
 
+    public void setBatteryLevel(
+            int level, boolean updateDisplay) {
+
+        int validatedLevel =
+                Math.max(0, Math.min(100, level));
+
+        if (batteryLevel != validatedLevel) {
+
+            batteryLevel = validatedLevel;
+            updateAccessibility();
+        }
+
+        if (updateDisplay) {
+            setDisplayedBatteryLevel(batteryLevel);
+        }
+    }
+
+    public void setDisplayedBatteryLevel(float level) {
+
+        displayedBatteryLevel =
+                Math.max(0f, Math.min(100f, level));
+
+        postInvalidateOnAnimation();
+    }
     public void setChargeTarget(int target) {
 
         chargeTarget = Math.max(0, Math.min(100, target));

@@ -21,6 +21,8 @@ import com.portfolio.evcharging.ui.components.ChargeTargetProgressView;
 import com.portfolio.evcharging.ui.components.MetricCardView;
 import com.portfolio.evcharging.ui.components.ChargingActivityView;
 import com.portfolio.evcharging.ui.components.CableConnectionView;
+import android.animation.ValueAnimator;
+import android.view.animation.AccelerateDecelerateInterpolator;
 import android.view.View;
 import androidx.appcompat.widget.PopupMenu;
 
@@ -31,7 +33,10 @@ public class MainActivity extends AppCompatActivity {
     private BatteryIndicatorView batteryIndicator;
     private ChargeTargetProgressView chargeTargetProgress;
     private TextView chargeTargetValue;
+    private static final long BATTERY_ANIMATION_DURATION = 650L;
 
+    private ValueAnimator batteryAnimator;
+    private boolean hasRenderedBattery;
     private MetricCardView timeCard;
     private MetricCardView powerCard;
 
@@ -193,17 +198,92 @@ public class MainActivity extends AppCompatActivity {
         int batteryLevel = state.getBatteryLevel();
         int target = state.getChargeTarget();
 
-        batteryIndicator.setBatteryLevel(batteryLevel);
-        batteryIndicator.setChargeTarget(target);
+        int previousLevel = batteryIndicator.getBatteryLevel();
 
-        chargeTargetProgress.setBatteryLevel(batteryLevel);
+        batteryIndicator.setChargeTarget(target);
         chargeTargetProgress.setChargeTarget(target);
 
         chargeTargetValue.setText(
                 getString(R.string.percentage_format, target)
         );
+
+        // Render the first state immediately.
+        // Also respect the system animation settings.
+        if (!hasRenderedBattery
+                || !ValueAnimator.areAnimatorsEnabled()) {
+
+            cancelBatteryAnimation();
+
+            batteryIndicator.setBatteryLevel(batteryLevel);
+            chargeTargetProgress.setBatteryLevel(batteryLevel);
+
+            hasRenderedBattery = true;
+            return;
+        }
+
+        // Do not restart the animation if the battery
+        // percentage has not changed.
+        if (previousLevel == batteryLevel) {
+            return;
+        }
+
+        animateBatteryLevel(batteryLevel);
     }
 
+    private void animateBatteryLevel(int newLevel) {
+
+        cancelBatteryAnimation();
+
+        // Continue from the currently displayed position.
+        float startLevel =
+                batteryIndicator.getDisplayedBatteryLevel();
+
+        // Update actual data without jumping visually.
+        batteryIndicator.setBatteryLevel(newLevel, false);
+        chargeTargetProgress.setBatteryLevel(newLevel, false);
+
+        batteryAnimator = ValueAnimator.ofFloat(
+                startLevel,
+                newLevel
+        );
+
+        batteryAnimator.setDuration(
+                BATTERY_ANIMATION_DURATION);
+
+        batteryAnimator.setInterpolator(
+                new AccelerateDecelerateInterpolator());
+
+        batteryAnimator.addUpdateListener(animation -> {
+
+            float animatedLevel =
+                    (float) animation.getAnimatedValue();
+
+            batteryIndicator.setDisplayedBatteryLevel(
+                    animatedLevel);
+
+            chargeTargetProgress.setDisplayedBatteryLevel(
+                    animatedLevel);
+        });
+
+        batteryAnimator.start();
+    }
+
+    private void cancelBatteryAnimation() {
+
+        if (batteryAnimator != null) {
+
+            batteryAnimator.cancel();
+            batteryAnimator = null;
+        }
+    }
+
+    @Override
+    protected void onDestroy() {
+
+        cancelBatteryAnimation();
+
+        super.onDestroy();
+    }
     private void renderChargingActivity(ChargingState state) {
 
         switch (state.getStatus()) {

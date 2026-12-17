@@ -36,6 +36,7 @@ public class BatteryIndicatorView extends View {
     private final RectF arcBounds = new RectF();
 
     private int batteryLevel = 62;
+    private float displayedBatteryLevel = 62f;
     private int chargeTarget = 80;
 
     private float centerX;
@@ -358,11 +359,11 @@ public class BatteryIndicatorView extends View {
 
     private void drawProgress(Canvas canvas) {
 
-        if (batteryLevel == 0) {
+        if (displayedBatteryLevel <= 0f) {
             return;
         }
 
-        if (batteryLevel == 100) {
+        if (displayedBatteryLevel >= 100f) {
 
             canvas.drawCircle(
                     centerX,
@@ -375,7 +376,7 @@ public class BatteryIndicatorView extends View {
         }
 
         float sweepAngle =
-                FULL_CIRCLE * batteryLevel / 100f;
+                FULL_CIRCLE * displayedBatteryLevel / 100f;
 
         canvas.drawArc(
                 arcBounds,
@@ -422,7 +423,9 @@ public class BatteryIndicatorView extends View {
     private void drawBatteryText(Canvas canvas) {
 
         String percentage = getContext().getString(
-                R.string.percentage_format, batteryLevel);
+                R.string.percentage_format,
+                Math.round(displayedBatteryLevel)
+        );
 
         Paint.FontMetrics valueMetrics =
                 percentagePaint.getFontMetrics();
@@ -466,17 +469,35 @@ public class BatteryIndicatorView extends View {
     // Public API
 
     public void setBatteryLevel(int level) {
+        setBatteryLevel(level, true);
+    }
+
+    public void setBatteryLevel(
+            int level, boolean updateDisplay) {
 
         int validatedLevel = clampPercentage(level);
 
-        if (batteryLevel == validatedLevel) {
-            return;
+        if (batteryLevel != validatedLevel) {
+
+            batteryLevel = validatedLevel;
+            updateAccessibility();
         }
 
-        batteryLevel = validatedLevel;
+        if (updateDisplay) {
+            setDisplayedBatteryLevel(batteryLevel);
+        }
+    }
 
-        updateAccessibility();
-        invalidate();
+    public void setDisplayedBatteryLevel(float level) {
+
+        displayedBatteryLevel =
+                Math.max(0f, Math.min(100f, level));
+
+        postInvalidateOnAnimation();
+    }
+
+    public float getDisplayedBatteryLevel() {
+        return displayedBatteryLevel;
     }
 
     public void setChargeTarget(int target) {

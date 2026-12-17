@@ -58,4 +58,12 @@
     <string name="a11y_cable_connected">Charging cable connected</string>
     <string name="a11y_cable_disconnected">Charging cable disconnected</string>
 
+    <!-- Demo scenario selector -->
+    <string name="demo_states">Demo states</string>
+    <string name="scenario_active">Active</string>
+    <string name="scenario_completed">Completed</string>
+    <string name="scenario_scheduled">Scheduled</string>
+    <string name="scenario_disconnected">Disconnected</string>
+    <string name="scenario_error">Error</string>
+
 </resources>

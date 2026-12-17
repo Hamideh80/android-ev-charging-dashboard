@@ -21,6 +21,8 @@ import com.portfolio.evcharging.ui.components.ChargeTargetProgressView;
 import com.portfolio.evcharging.ui.components.MetricCardView;
 import com.portfolio.evcharging.ui.components.ChargingActivityView;
 import com.portfolio.evcharging.ui.components.CableConnectionView;
+import android.view.View;
+import androidx.appcompat.widget.PopupMenu;
 
 public class MainActivity extends AppCompatActivity {
 
@@ -113,6 +115,57 @@ public class MainActivity extends AppCompatActivity {
         actionButton.setOnClickListener(
                 v -> viewModel.onActionButtonClicked()
         );
+
+        MaterialButton demoStatesButton =
+                findViewById(R.id.demoStatesButton);
+
+        demoStatesButton.setOnClickListener(
+                this::showScenarioMenu
+        );
+    }
+
+    private void showScenarioMenu(View anchor) {
+
+        PopupMenu popupMenu = new PopupMenu(this, anchor);
+
+        popupMenu.getMenuInflater().inflate(
+                R.menu.menu_charging_scenarios,
+                popupMenu.getMenu()
+        );
+
+        popupMenu.setOnMenuItemClickListener(item -> {
+
+            int id = item.getItemId();
+
+            if (id == R.id.scenarioActive) {
+
+                viewModel.loadActiveScenario();
+
+            } else if (id == R.id.scenarioCompleted) {
+
+                viewModel.loadCompletedScenario();
+
+            } else if (id == R.id.scenarioScheduled) {
+
+                viewModel.loadScheduledScenario();
+
+            } else if (id == R.id.scenarioDisconnected) {
+
+                viewModel.loadDisconnectedScenario();
+
+            } else if (id == R.id.scenarioError) {
+
+                viewModel.loadErrorScenario();
+
+            } else {
+
+                return false;
+            }
+
+            return true;
+        });
+
+        popupMenu.show();
     }
 
     private void observeState() {

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <item
+        android:id="@+id/scenarioActive"
+        android:title="@string/scenario_active" />
+
+    <item
+        android:id="@+id/scenarioCompleted"
+        android:title="@string/scenario_completed" />
+
+    <item
+        android:id="@+id/scenarioScheduled"
+        android:title="@string/scenario_scheduled" />
+
+    <item
+        android:id="@+id/scenarioDisconnected"
+        android:title="@string/scenario_disconnected" />
+
+    <item
+        android:id="@+id/scenarioError"
+        android:title="@string/scenario_error" />
+
+</menu>

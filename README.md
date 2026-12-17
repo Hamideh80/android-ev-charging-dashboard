@@ -47,6 +47,15 @@ Charging activity and physical cable connection are modeled
 independently. Unknown charging power is displayed as Unavailable
 rather than incorrectly representing it as zero.
 
+## UI/UX Design
+
+The dashboard was designed in Figma using a reusable
+component system, consistent typography, color tokens,
+and a 1280 × 720 landscape prototype.
+
+[View the Figma design](https://www.figma.com/design/zNh2t3pMvtaOqgKCrJalnw/EV-Charging-%E2%80%94-Android-UI-Portfolio?node-id=1-3&t=iBOg3okFV8iI11qj-1
+)
+
 ## Screenshots
 
 ### Active charging

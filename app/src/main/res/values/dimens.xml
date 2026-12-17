@@ -60,17 +60,24 @@
     <dimen name="text_label">18sp</dimen>
     <dimen name="text_supporting">16sp</dimen>
     <!-- Responsive dashboard layout -->
-    <dimen name="dashboard_padding_horizontal">32dp</dimen>
-    <dimen name="dashboard_padding_vertical">16dp</dimen>
-    <dimen name="dashboard_panel_gap">24dp</dimen>
+    <dimen name="dashboard_padding_horizontal">24dp</dimen>
+    <dimen name="dashboard_padding_vertical">8dp</dimen>
+    <dimen name="dashboard_panel_gap">8dp</dimen>
     <dimen name="dashboard_header_height">48dp</dimen>
-    <dimen name="dashboard_card_gap">12dp</dimen>
     <dimen name="dashboard_panel_padding">24dp</dimen>
 
+    <!-- Compact dashboard typography -->
+    <dimen name="text_compact_metric">26sp</dimen>
+    <dimen name="text_compact_status">24sp</dimen>
+    <dimen name="text_compact_connection">22sp</dimen>
+    <dimen name="text_compact_label">16sp</dimen>
+    <dimen name="text_compact_supporting">14sp</dimen>
+    <dimen name="text_compact_action">20sp</dimen>
+    <dimen name="icon_compact">20dp</dimen>
+    <dimen name="dashboard_card_gap">8dp</dimen>
     <!-- Compact card spacing -->
-    <dimen name="compact_card_padding_vertical">12dp</dimen>
-    <dimen name="compact_action_height">56dp</dimen>
-
+    <dimen name="compact_card_padding_vertical">8dp</dimen>
+    <dimen name="compact_action_height">48dp</dimen>
     <!-- Parking indicator -->
     <dimen name="parking_symbol_size">32dp</dimen>
     <dimen name="parking_symbol_radius">6dp</dimen>

@@ -2,9 +2,10 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
-    android:layout_height="wrap_content"
+    android:layout_height="match_parent"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:background="@drawable/bg_card"
+    android:gravity="center_vertical"
     android:orientation="vertical"
     android:paddingHorizontal="@dimen/card_padding"
     android:paddingVertical="@dimen/space_lg">

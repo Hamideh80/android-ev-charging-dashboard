@@ -16,6 +16,7 @@ public class BatteryIndicatorView extends View {
 
     private static final float START_ANGLE = -90f;
     private static final float FULL_CIRCLE = 360f;
+    private static final int TEXT_FIT_ITERATIONS = 16;
 
     private final Paint trackPaint =
             new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -40,10 +41,21 @@ public class BatteryIndicatorView extends View {
     private float centerX;
     private float centerY;
     private float radius;
+
     private float strokeWidth;
     private float markerWidth;
     private float markerLength;
     private float textGap;
+
+    private float maxValueTextSize;
+    private float maxLabelTextSize;
+
+    private String widestValueText;
+    private String labelText;
+
+    private boolean canDrawText;
+
+    // Constructors
 
     public BatteryIndicatorView(Context context) {
         this(context, null);
@@ -63,6 +75,8 @@ public class BatteryIndicatorView extends View {
         init();
     }
 
+    // Initialization
+
     private void init() {
 
         strokeWidth = getResources().getDimension(
@@ -77,13 +91,35 @@ public class BatteryIndicatorView extends View {
         textGap = getResources().getDimension(
                 R.dimen.space_xs);
 
-        // Background track
+        maxValueTextSize = getResources().getDimension(
+                R.dimen.text_battery);
+
+        maxLabelTextSize = getResources().getDimension(
+                R.dimen.text_body);
+
+        configurePaints();
+
+        widestValueText = getContext().getString(
+                R.string.percentage_format, 100);
+
+        labelText = getContext().getString(
+                R.string.current_charge);
+
+        setImportantForAccessibility(
+                IMPORTANT_FOR_ACCESSIBILITY_YES);
+
+        updateAccessibility();
+    }
+
+    private void configurePaints() {
+
+        // Background ring
         trackPaint.setStyle(Paint.Style.STROKE);
         trackPaint.setStrokeWidth(strokeWidth);
         trackPaint.setColor(ContextCompat.getColor(
                 getContext(), R.color.ev_track));
 
-        // Current charge progress
+        // Battery progress ring
         progressPaint.setStyle(Paint.Style.STROKE);
         progressPaint.setStrokeWidth(strokeWidth);
         progressPaint.setStrokeCap(Paint.Cap.ROUND);
@@ -102,10 +138,7 @@ public class BatteryIndicatorView extends View {
         percentagePaint.setTypeface(Typeface.create(
                 "sans-serif-medium", Typeface.NORMAL));
 
-        percentagePaint.setTextSize(
-                getResources().getDimension(
-                        R.dimen.text_battery));
-
+        percentagePaint.setTextSize(maxValueTextSize);
         percentagePaint.setColor(ContextCompat.getColor(
                 getContext(), R.color.ev_text_primary));
 
@@ -114,18 +147,12 @@ public class BatteryIndicatorView extends View {
         labelPaint.setTypeface(Typeface.create(
                 "sans-serif", Typeface.NORMAL));
 
-        labelPaint.setTextSize(
-                getResources().getDimension(
-                        R.dimen.text_body));
-
+        labelPaint.setTextSize(maxLabelTextSize);
         labelPaint.setColor(ContextCompat.getColor(
                 getContext(), R.color.ev_text_secondary));
-
-        setImportantForAccessibility(
-                IMPORTANT_FOR_ACCESSIBILITY_YES);
-
-        updateAccessibility();
     }
+
+    // Responsive geometry
 
     @Override
     protected void onSizeChanged(
@@ -133,22 +160,34 @@ public class BatteryIndicatorView extends View {
 
         super.onSizeChanged(w, h, oldw, oldh);
 
-        float availableWidth =
-                w - getPaddingLeft() - getPaddingRight();
+        updateRingGeometry(w, h);
+        fitTextInsideRing();
+    }
 
-        float availableHeight =
-                h - getPaddingTop() - getPaddingBottom();
+    private void updateRingGeometry(int width, int height) {
+
+        float availableWidth = Math.max(
+                0f,
+                width - getPaddingLeft() - getPaddingRight());
+
+        float availableHeight = Math.max(
+                0f,
+                height - getPaddingTop() - getPaddingBottom());
 
         centerX = getPaddingLeft() + availableWidth / 2f;
         centerY = getPaddingTop() + availableHeight / 2f;
 
+        // Reserve space for the ring and target marker.
         float inset = Math.max(
                 strokeWidth / 2f,
-                markerLength / 2f + markerWidth / 2f);
+                markerLength / 2f + markerWidth / 2f
+        );
 
-        radius = Math.max(0,
+        radius = Math.max(
+                0f,
                 Math.min(availableWidth, availableHeight)
-                        / 2f - inset);
+                        / 2f - inset
+        );
 
         arcBounds.set(
                 centerX - radius,
@@ -158,19 +197,153 @@ public class BatteryIndicatorView extends View {
         );
     }
 
+    // Responsive typography
+
+    /**
+     * Finds the largest text scale that allows both lines
+     * to fit inside the circular indicator.
+     */
+    private void fitTextInsideRing() {
+
+        float clearRadius = radius
+                - Math.max(strokeWidth, markerLength) / 2f
+                - textGap;
+
+        if (clearRadius <= textGap / 2f) {
+
+            canDrawText = false;
+            return;
+        }
+
+        float scale = 1f;
+
+        // Binary search is only needed if the original
+        // typography does not fit.
+        if (!textFits(scale, clearRadius)) {
+
+            float low = 0f;
+            float high = 1f;
+
+            for (int i = 0; i < TEXT_FIT_ITERATIONS; i++) {
+
+                float mid = (low + high) / 2f;
+
+                if (textFits(mid, clearRadius)) {
+                    low = mid;
+                } else {
+                    high = mid;
+                }
+            }
+
+            scale = low;
+        }
+
+        applyTextScale(scale);
+
+        canDrawText = scale > 0f;
+    }
+
+    private void applyTextScale(float scale) {
+
+        percentagePaint.setTextSize(
+                maxValueTextSize * scale);
+
+        labelPaint.setTextSize(
+                maxLabelTextSize * scale);
+    }
+
+    /**
+     * Checks whether the percentage and label fit
+     * inside the ring at the requested scale.
+     */
+    private boolean textFits(
+            float scale, float clearRadius) {
+
+        if (clearRadius <= 0f) {
+            return false;
+        }
+
+        applyTextScale(scale);
+
+        Paint.FontMetrics valueMetrics =
+                percentagePaint.getFontMetrics();
+
+        Paint.FontMetrics labelMetrics =
+                labelPaint.getFontMetrics();
+
+        float valueHeight =
+                valueMetrics.descent - valueMetrics.ascent;
+
+        float labelHeight =
+                labelMetrics.descent - labelMetrics.ascent;
+
+        float totalHeight =
+                valueHeight + textGap + labelHeight;
+
+        float valueTop = -totalHeight / 2f;
+        float valueBottom = valueTop + valueHeight;
+
+        float labelTop = valueBottom + textGap;
+        float labelBottom = labelTop + labelHeight;
+
+        float valueHalfWidth =
+                percentagePaint.measureText(widestValueText)
+                        / 2f;
+
+        float labelHalfWidth =
+                labelPaint.measureText(labelText) / 2f;
+
+        return lineFitsInCircle(
+                valueHalfWidth,
+                valueTop,
+                valueBottom,
+                clearRadius
+        ) && lineFitsInCircle(
+                labelHalfWidth,
+                labelTop,
+                labelBottom,
+                clearRadius
+        );
+    }
+
+    /**
+     * Validates the corners of a centered text rectangle
+     * against the circular boundary.
+     */
+    private static boolean lineFitsInCircle(
+            float halfWidth,
+            float top,
+            float bottom,
+            float circleRadius) {
+
+        float farthestY = Math.max(
+                Math.abs(top),
+                Math.abs(bottom)
+        );
+
+        return halfWidth * halfWidth
+                + farthestY * farthestY
+                <= circleRadius * circleRadius;
+    }
+
+    // Drawing
+
     @Override
     protected void onDraw(Canvas canvas) {
 
         super.onDraw(canvas);
 
-        if (radius <= 0) {
+        if (radius <= 0f) {
             return;
         }
 
         drawTrack(canvas);
         drawProgress(canvas);
         drawTarget(canvas);
-        drawBatteryText(canvas);
+
+        if (canDrawText) {
+            drawBatteryText(canvas);
+        }
     }
 
     private void drawTrack(Canvas canvas) {
@@ -185,47 +358,63 @@ public class BatteryIndicatorView extends View {
 
     private void drawProgress(Canvas canvas) {
 
+        if (batteryLevel == 0) {
+            return;
+        }
+
+        if (batteryLevel == 100) {
+
+            canvas.drawCircle(
+                    centerX,
+                    centerY,
+                    radius,
+                    progressPaint
+            );
+
+            return;
+        }
+
         float sweepAngle =
                 FULL_CIRCLE * batteryLevel / 100f;
 
-        if (batteryLevel == 100) {
-            canvas.drawCircle(
-                    centerX, centerY, radius, progressPaint);
-        } else if (batteryLevel > 0) {
-            canvas.drawArc(
-                    arcBounds,
-                    START_ANGLE,
-                    sweepAngle,
-                    false,
-                    progressPaint
-            );
-        }
+        canvas.drawArc(
+                arcBounds,
+                START_ANGLE,
+                sweepAngle,
+                false,
+                progressPaint
+        );
     }
 
     private void drawTarget(Canvas canvas) {
 
         double angle = Math.toRadians(
                 START_ANGLE
-                        + FULL_CIRCLE * chargeTarget / 100f);
+                        + FULL_CIRCLE * chargeTarget / 100f
+        );
 
-        float innerRadius = radius - markerLength / 2f;
-        float outerRadius = radius + markerLength / 2f;
+        float cos = (float) Math.cos(angle);
+        float sin = (float) Math.sin(angle);
 
-        float startX = centerX
-                + innerRadius * (float) Math.cos(angle);
+        float innerRadius = Math.max(
+                0f,
+                radius - markerLength / 2f
+        );
 
-        float startY = centerY
-                + innerRadius * (float) Math.sin(angle);
+        float outerRadius =
+                radius + markerLength / 2f;
 
-        float endX = centerX
-                + outerRadius * (float) Math.cos(angle);
+        float startX = centerX + innerRadius * cos;
+        float startY = centerY + innerRadius * sin;
 
-        float endY = centerY
-                + outerRadius * (float) Math.sin(angle);
+        float endX = centerX + outerRadius * cos;
+        float endY = centerY + outerRadius * sin;
 
         canvas.drawLine(
-                startX, startY,
-                endX, endY,
+                startX,
+                startY,
+                endX,
+                endY,
                 targetPaint
         );
     }
@@ -234,9 +423,6 @@ public class BatteryIndicatorView extends View {
 
         String percentage = getContext().getString(
                 R.string.percentage_format, batteryLevel);
-
-        String label = getContext().getString(
-                R.string.current_charge);
 
         Paint.FontMetrics valueMetrics =
                 percentagePaint.getFontMetrics();
@@ -255,10 +441,12 @@ public class BatteryIndicatorView extends View {
 
         float top = centerY - totalHeight / 2f;
 
-        float valueBaseline = top - valueMetrics.ascent;
+        float valueBaseline =
+                top - valueMetrics.ascent;
 
-        float labelBaseline = top + valueHeight
-                + textGap - labelMetrics.ascent;
+        float labelBaseline =
+                top + valueHeight
+                        + textGap - labelMetrics.ascent;
 
         canvas.drawText(
                 percentage,
@@ -268,16 +456,24 @@ public class BatteryIndicatorView extends View {
         );
 
         canvas.drawText(
-                label,
+                labelText,
                 centerX,
                 labelBaseline,
                 labelPaint
         );
     }
 
+    // Public API
+
     public void setBatteryLevel(int level) {
 
-        batteryLevel = Math.max(0, Math.min(100, level));
+        int validatedLevel = clampPercentage(level);
+
+        if (batteryLevel == validatedLevel) {
+            return;
+        }
+
+        batteryLevel = validatedLevel;
 
         updateAccessibility();
         invalidate();
@@ -285,7 +481,13 @@ public class BatteryIndicatorView extends View {
 
     public void setChargeTarget(int target) {
 
-        chargeTarget = Math.max(0, Math.min(100, target));
+        int validatedTarget = clampPercentage(target);
+
+        if (chargeTarget == validatedTarget) {
+            return;
+        }
+
+        chargeTarget = validatedTarget;
 
         updateAccessibility();
         invalidate();
@@ -298,6 +500,12 @@ public class BatteryIndicatorView extends View {
     public int getChargeTarget() {
         return chargeTarget;
     }
+
+    private static int clampPercentage(int value) {
+        return Math.max(0, Math.min(100, value));
+    }
+
+    // Accessibility
 
     private void updateAccessibility() {
 
